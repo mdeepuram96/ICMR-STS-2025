@@ -323,14 +323,10 @@ fig.update_traces(
 positions = []
 
 for analyte in data["Analyte abbreviation"]:
-    if analyte in ["GLU", "CHOL", "PHOS"]:
-        positions.append("top center")
-    elif analyte in ["TG", "HDL", "AST", "ALT", "GGT"]:
-        positions.append("bottom center")
-    elif analyte in ["TP", "ALB", "LDH", "LIP"]:
-        positions.append("top right")
+    if analyte in ["TBIL", "UA", "Fe"]:
+        positions.append("left center")
     else:
-        positions.append("top left")
+        positions.append("top center")
 
 fig.update_traces(
     textposition=positions
