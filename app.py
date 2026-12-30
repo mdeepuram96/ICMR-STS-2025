@@ -378,80 +378,101 @@ fig.add_hline(
 )
 
 
+
+# Publication-quality figure formatting
 fig.update_layout(
-    xaxis_title="MU Index",
-    yaxis_title="TE Index",
-    title="Risk Quadrant Analysis",
-    template="plotly_white"
+    title=dict(
+        text="Risk Quadrant Analysis",
+        font=dict(size=26),
+        x=0.5
+    ),
+    xaxis=dict(
+        title=dict(text="MU Index", font=dict(size=22)),
+        tickfont=dict(size=17),
+        showgrid=True,
+        gridcolor="lightgrey"
+    ),
+    yaxis=dict(
+        title=dict(text="TE Index", font=dict(size=22)),
+        tickfont=dict(size=17),
+        showgrid=True,
+        gridcolor="lightgrey"
+    ),
+    font=dict(
+        family="Arial",
+        size=16,
+        color="black"
+    ),
+    width=1800,
+    height=1350,
+    margin=dict(l=110, r=140, t=100, b=100),
+    template="plotly_white",
+    coloraxis_colorbar=dict(
+        title=dict(text="MUTE Index", font=dict(size=16)),
+        tickfont=dict(size=14)
+    )
+)
+
+fig.update_traces(
+    marker=dict(size=12),
+    textfont=dict(size=16, color="black")
 )
 
 
+
+
 # -------------------------------------------------
-# HIGH-RESOLUTION FIGURE EXPORT
+# PUBLICATION QUALITY EXPORT
 # -------------------------------------------------
 
 st.subheader("Download publication-quality figure")
 
-col1, col2 = st.columns(2)
+try:
+    png_bytes = fig.to_image(
+        format="png",
+        width=3600,
+        height=2700,
+        scale=2
+    )
 
-with col1:
-    download_png = st.button("Prepare 1200 DPI PNG")
+    png_image = Image.open(io.BytesIO(png_bytes))
 
-with col2:
-    download_jpeg = st.button("Prepare 1200 DPI JPEG")
+    png_buffer = io.BytesIO()
+    png_image.save(
+        png_buffer,
+        format="PNG",
+        dpi=(1200, 1200)
+    )
 
-if download_png or download_jpeg:
+    jpeg_buffer = io.BytesIO()
+    png_image.convert("RGB").save(
+        jpeg_buffer,
+        format="JPEG",
+        quality=100,
+        subsampling=0,
+        dpi=(1200, 1200)
+    )
 
-    try:
-        png_bytes = fig.to_image(
-            format="png",
-            width=4800,
-            height=3600,
-            scale=1
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.download_button(
+            "Download PNG (1200 DPI)",
+            data=png_buffer.getvalue(),
+            file_name="MUTE_Risk_Quadrant_1200dpi.png",
+            mime="image/png"
         )
 
-        if download_png:
-            png_image = Image.open(io.BytesIO(png_bytes))
-            png_buffer = io.BytesIO()
-
-            png_image.save(
-                png_buffer,
-                format="PNG",
-                dpi=(1200, 1200)
-            )
-
-            st.download_button(
-                "Save PNG",
-                data=png_buffer.getvalue(),
-                file_name="MUTE_Risk_Quadrant_1200dpi.png",
-                mime="image/png"
-            )
-
-        if download_jpeg:
-            png_image = Image.open(io.BytesIO(png_bytes))
-            jpeg_buffer = io.BytesIO()
-
-            png_image.convert("RGB").save(
-                jpeg_buffer,
-                format="JPEG",
-                quality=100,
-                subsampling=0,
-                dpi=(1200, 1200)
-            )
-
-            st.download_button(
-                "Save JPEG",
-                data=jpeg_buffer.getvalue(),
-                file_name="MUTE_Risk_Quadrant_1200dpi.jpg",
-                mime="image/jpeg"
-            )
-
-    except Exception as e:
-        st.error(f"Figure export failed: {e}")
-        st.info(
-            "Check that Chromium is installed and "
-            "compatible with the installed Kaleido version."
+    with col2:
+        st.download_button(
+            "Download JPEG (1200 DPI)",
+            data=jpeg_buffer.getvalue(),
+            file_name="MUTE_Risk_Quadrant_1200dpi.jpg",
+            mime="image/jpeg"
         )
+
+except Exception as e:
+    st.error(f"Export error: {e}")
 
 
 # Display original interactive figure
