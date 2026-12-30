@@ -324,7 +324,7 @@ positions = []
 
 for analyte in data["Analyte abbreviation"]:
     if analyte in ["TBIL", "UA", "Fe"]:
-        positions.append("left center")
+        positions.append("middle left")
     else:
         positions.append("top center")
 
