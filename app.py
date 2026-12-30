@@ -401,16 +401,18 @@ fig.update_layout(
 
  
 # -------------------------------------------------
-# EXPORT ORIGINAL FIGURE AT 600 DPI
+# EXPORT ORIGINAL FIGURE – TRUE 600 DPI
 # -------------------------------------------------
 
-# Export using the figure's original dimensions
-png_bytes = fig.to_image(format="png")
+# Render the exact same figure at 10× resolution
+png_bytes = fig.to_image(
+    format="png",
+    scale=10
+)
 
-# Open without resizing or modifying the image
 png_image = Image.open(io.BytesIO(png_bytes))
 
-# Save with 600 DPI metadata only
+# Save with 600 DPI metadata
 png_buffer = io.BytesIO()
 
 png_image.save(
