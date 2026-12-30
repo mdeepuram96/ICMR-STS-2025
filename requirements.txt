@@ -5,4 +5,3 @@ openpyxl
 numpy
 kaleido
 Pillow
-chromium
