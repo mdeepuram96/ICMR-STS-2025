@@ -311,11 +311,29 @@ fig = px.scatter(
     height=750
 )
 
+# Default label positioning
 fig.update_traces(
     textposition="top center",
-    textfont=dict(size=12),
-    marker=dict(size=11),
+    textfont=dict(size=11, color="black"),
+    marker=dict(size=10),
     cliponaxis=False
+)
+
+# Set individual label positions for each data point
+positions = []
+
+for analyte in data["Analyte abbreviation"]:
+    if analyte in ["GLU", "CHOL", "PHOS"]:
+        positions.append("top center")
+    elif analyte in ["TG", "HDL", "AST", "ALT", "GGT"]:
+        positions.append("bottom center")
+    elif analyte in ["TP", "ALB", "LDH", "LIP"]:
+        positions.append("top right")
+    else:
+        positions.append("top left")
+
+fig.update_traces(
+    textposition=positions
 )
 
 # Decision limits
