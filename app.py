@@ -399,118 +399,34 @@ fig.update_layout(
     template="plotly_white"
 )
 
-   
-
+ 
 # -------------------------------------------------
-# PUBLICATION QUALITY EXPORT
+# EXPORT ORIGINAL FIGURE AT 600 DPI
 # -------------------------------------------------
 
-import plotly.graph_objects as go
+# Export using the figure's original dimensions
+png_bytes = fig.to_image(format="png")
 
-st.subheader("Download publication-quality figure")
+# Open without resizing or modifying the image
+png_image = Image.open(io.BytesIO(png_bytes))
 
-try:
-    # Create a separate copy for publication export
-    export_fig = go.Figure(fig)
+# Save with 600 DPI metadata only
+png_buffer = io.BytesIO()
 
-    # Enlarge fonts proportionately for 600 DPI export
-    export_fig.update_layout(
-        width=4016,
-        height=3000,
+png_image.save(
+    png_buffer,
+    format="PNG",
+    dpi=(600, 600)
+)
 
-        title=dict(
-            font=dict(size=48, family="Arial", color="black")
-        ),
+png_buffer.seek(0)
 
-        font=dict(
-            family="Arial",
-            size=32,
-            color="black"
-        ),
-
-        xaxis=dict(
-            title=dict(font=dict(size=42)),
-            tickfont=dict(size=30)
-        ),
-
-        yaxis=dict(
-            title=dict(font=dict(size=42)),
-            tickfont=dict(size=30)
-        ),
-
-        coloraxis_colorbar=dict(
-            title=dict(font=dict(size=30)),
-            tickfont=dict(size=26),
-            thickness=35,
-            len=0.75
-        ),
-
-        margin=dict(
-            l=180,
-            r=200,
-            t=160,
-            b=160
-        )
-    )
-
-    # Increase marker and label sizes
-    export_fig.update_traces(
-        marker=dict(size=20),
-        textfont=dict(
-            size=30,
-            family="Arial",
-            color="black"
-        )
-    )
-
-    # Export PNG
-    png_bytes = export_fig.to_image(
-        format="png",
-        width=4016,
-        height=3000,
-        scale=1
-    )
-
-    png_image = Image.open(io.BytesIO(png_bytes))
-
-    # Save PNG with 600 DPI metadata
-    png_buffer = io.BytesIO()
-    png_image.save(
-        png_buffer,
-        format="PNG",
-        dpi=(600, 600)
-    )
-
-    # Save TIFF with 600 DPI metadata
-    tiff_buffer = io.BytesIO()
-    png_image.save(
-        tiff_buffer,
-        format="TIFF",
-        dpi=(600, 600),
-        compression="tiff_lzw"
-    )
-
-    col1, col2 = st.columns(2)
-
-    with col1:
-        st.download_button(
-            "Download PNG – 600 DPI",
-            data=png_buffer.getvalue(),
-            file_name=f"MUTE_{iqc_level}_600dpi.png",
-            mime="image/png"
-        )
-
-    with col2:
-        st.download_button(
-            "Download TIFF – 600 DPI",
-            data=tiff_buffer.getvalue(),
-            file_name=f"MUTE_{iqc_level}_600dpi.tiff",
-            mime="image/tiff"
-        )
-
-except Exception as e:
-    st.error(f"Export error: {e}")
-
+st.download_button(
+    label="Download original figure – 600 DPI",
+    data=png_buffer.getvalue(),
+    file_name=f"MUTE_Risk_Quadrant_{iqc_level.replace(' ', '_')}_600dpi.png",
+    mime="image/png"
+)
 
 # Display original interactive figure
 st.plotly_chart(fig, use_container_width=True)
