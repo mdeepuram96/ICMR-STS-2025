@@ -381,7 +381,20 @@ fig.add_hline(
 fig.update_layout(
     xaxis_title="MU Index",
     yaxis_title="TE Index",
-    title="Risk Quadrant Analysis",
+    # Dynamic figure heading based on IQC level
+figure_title = (
+    "Risk Quadrant Analysis – Level 1 IQC"
+    if iqc_level == "Level 1"
+    else "Risk Quadrant Analysis – Level 2 IQC"
+)
+
+fig.update_layout(
+    title=dict(
+        text=figure_title,
+        font=dict(size=26, family="Arial", color="black"),
+        x=0.5,
+        xanchor="center"
+    ),,
     template="plotly_white"
 )
 
