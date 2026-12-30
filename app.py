@@ -2,7 +2,8 @@ import streamlit as st
 st.write("APP STARTED")
 import pandas as pd
 import plotly.express as px
-
+import io
+from PIL import Image
 # -------------------------------------------------
 # PAGE SETTINGS
 # -------------------------------------------------
@@ -384,6 +385,55 @@ fig.update_layout(
     title="Risk Quadrant Analysis",
     template="plotly_white"
 )
+
+# High-resolution figure export
+st.subheader("Download publication-quality figure")
+
+# Generate high-resolution PNG
+png_bytes = fig.to_image(
+    format="png",
+    width=4800,
+    height=3600,
+    scale=1
+)
+
+# Set 1200 DPI metadata
+png_image = Image.open(io.BytesIO(png_bytes))
+png_buffer = io.BytesIO()
+png_image.save(png_buffer, format="PNG", dpi=(1200, 1200))
+png_buffer.seek(0)
+
+# Convert to high-resolution JPEG
+jpeg_buffer = io.BytesIO()
+png_image.convert("RGB").save(
+    jpeg_buffer,
+    format="JPEG",
+    quality=100,
+    subsampling=0,
+    dpi=(1200, 1200)
+)
+jpeg_buffer.seek(0)
+
+col1, col2 = st.columns(2)
+
+with col1:
+    st.download_button(
+        label="Download PNG – 1200 DPI",
+        data=png_buffer.getvalue(),
+        file_name="MUTE_Risk_Quadrant_1200dpi.png",
+        mime="image/png"
+    )
+
+with col2:
+    st.download_button(
+        label="Download JPEG – 1200 DPI",
+        data=jpeg_buffer.getvalue(),
+        file_name="MUTE_Risk_Quadrant_1200dpi.jpg",
+        mime="image/jpeg"
+    )
+
+# Display original interactive figure
+st.plotly_chart(fig, use_container_width=True)
 
 st.plotly_chart(fig, use_container_width=True)
 # -------------------------------------------------
