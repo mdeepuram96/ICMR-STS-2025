@@ -399,75 +399,71 @@ fig.update_layout(
     template="plotly_white"
 )
 
-
-
+   
 # -------------------------------------------------
-# HIGH-RESOLUTION FIGURE EXPORT
+# CCLM PUBLICATION-QUALITY FIGURE EXPORT
 # -------------------------------------------------
 
-st.subheader("Download publication-quality figure")
+st.subheader("Download CCLM publication-quality figures")
 
-col1, col2 = st.columns(2)
+try:
+    # 170 mm width at 600 DPI
+    width_px = 4016
+    height_px = 3000
 
-with col1:
-    download_png = st.button("Prepare 1200 DPI PNG")
+    # Export high-resolution PNG using Plotly/Kaleido
+    png_bytes = fig.to_image(
+        format="png",
+        width=width_px,
+        height=height_px,
+        scale=1
+    )
 
-with col2:
-    download_jpeg = st.button("Prepare 1200 DPI JPEG")
+    png_image = Image.open(io.BytesIO(png_bytes))
 
-if download_png or download_jpeg:
+    # Save TIFF at 600 DPI
+    tiff_buffer = io.BytesIO()
 
-    try:
-        png_bytes = fig.to_image(
-            format="png",
-            width=4800,
-            height=3600,
-            scale=1
+    png_image.save(
+        tiff_buffer,
+        format="TIFF",
+        dpi=(600, 600),
+        compression="tiff_lzw"
+    )
+
+    tiff_buffer.seek(0)
+
+    # Save PNG at 600 DPI
+    png_buffer = io.BytesIO()
+
+    png_image.save(
+        png_buffer,
+        format="PNG",
+        dpi=(600, 600)
+    )
+
+    png_buffer.seek(0)
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.download_button(
+            "Download Figure – TIFF (600 DPI)",
+            data=tiff_buffer.getvalue(),
+            file_name=f"MUTE_Risk_Quadrant_{iqc_level.replace(' ', '_')}_600dpi.tiff",
+            mime="image/tiff"
         )
 
-        if download_png:
-            png_image = Image.open(io.BytesIO(png_bytes))
-            png_buffer = io.BytesIO()
-
-            png_image.save(
-                png_buffer,
-                format="PNG",
-                dpi=(1200, 1200)
-            )
-
-            st.download_button(
-                "Save PNG",
-                data=png_buffer.getvalue(),
-                file_name="MUTE_Risk_Quadrant_1200dpi.png",
-                mime="image/png"
-            )
-
-        if download_jpeg:
-            png_image = Image.open(io.BytesIO(png_bytes))
-            jpeg_buffer = io.BytesIO()
-
-            png_image.convert("RGB").save(
-                jpeg_buffer,
-                format="JPEG",
-                quality=100,
-                subsampling=0,
-                dpi=(1200, 1200)
-            )
-
-            st.download_button(
-                "Save JPEG",
-                data=jpeg_buffer.getvalue(),
-                file_name="MUTE_Risk_Quadrant_1200dpi.jpg",
-                mime="image/jpeg"
-            )
-
-    except Exception as e:
-        st.error(f"Figure export failed: {e}")
-        st.info(
-            "Check that Chromium is installed and "
-            "compatible with the installed Kaleido version."
+    with col2:
+        st.download_button(
+            "Download Figure – PNG (600 DPI)",
+            data=png_buffer.getvalue(),
+            file_name=f"MUTE_Risk_Quadrant_{iqc_level.replace(' ', '_')}_600dpi.png",
+            mime="image/png"
         )
 
+except Exception as e:
+    st.error(f"Figure export error: {e}")
 
 
 # Display original interactive figure
