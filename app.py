@@ -368,19 +368,27 @@ fig.add_vline(
     annotation_text="MU Target",
     annotation_position="top"
 )
-
 fig.add_hline(
     y=1,
     line_dash="dash",
     line_color="red",
     annotation_text="TE Target",
-    annotation_position="right"
+    annotation_position="top right",
+    annotation_yshift=12
 )
 
 
 fig.update_layout(
     xaxis_title="MU Index",
     yaxis_title="TE Index",
+    coloraxis_colorbar=dict(
+    title=dict(
+        text="MUTE Index",
+        side="top"
+    ),
+    x=1.08,
+    xanchor="left"
+)
 )
     # Dynamic figure heading based on IQC level
 figure_title = (
