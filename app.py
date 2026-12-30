@@ -1,13 +1,17 @@
 import streamlit as st
-st.write("APP STARTED")
 import pandas as pd
 import plotly.express as px
 import io
 from PIL import Image
-# -------------------------------------------------
-# PAGE SETTINGS
-# -------------------------------------------------
 
+# PAGE SETTINGS
+st.set_page_config(
+    page_title="Laboratory Quality Dashboard - DXC 700",
+    page_icon="🧪",
+    layout="wide"
+)
+
+st.write("APP STARTED")
 st.set_page_config(
     page_title="Laboratory Quality Dashboard - DXC 700",
     page_icon="🧪",
@@ -373,11 +377,6 @@ fig.add_hline(
     annotation_position="right"
 )
 
-# Improve label placement
-fig.update_traces(
-    textposition="top center",
-    marker=dict(size=10)
-)
 
 fig.update_layout(
     xaxis_title="MU Index",
@@ -386,51 +385,74 @@ fig.update_layout(
     template="plotly_white"
 )
 
-# High-resolution figure export
+
+# -------------------------------------------------
+# HIGH-RESOLUTION FIGURE EXPORT
+# -------------------------------------------------
+
 st.subheader("Download publication-quality figure")
-
-# Generate high-resolution PNG
-png_bytes = fig.to_image(
-    format="png",
-    width=4800,
-    height=3600,
-    scale=1
-)
-
-# Set 1200 DPI metadata
-png_image = Image.open(io.BytesIO(png_bytes))
-png_buffer = io.BytesIO()
-png_image.save(png_buffer, format="PNG", dpi=(1200, 1200))
-png_buffer.seek(0)
-
-# Convert to high-resolution JPEG
-jpeg_buffer = io.BytesIO()
-png_image.convert("RGB").save(
-    jpeg_buffer,
-    format="JPEG",
-    quality=100,
-    subsampling=0,
-    dpi=(1200, 1200)
-)
-jpeg_buffer.seek(0)
 
 col1, col2 = st.columns(2)
 
 with col1:
-    st.download_button(
-        label="Download PNG – 1200 DPI",
-        data=png_buffer.getvalue(),
-        file_name="MUTE_Risk_Quadrant_1200dpi.png",
-        mime="image/png"
-    )
+    download_png = st.button("Prepare 1200 DPI PNG")
 
 with col2:
-    st.download_button(
-        label="Download JPEG – 1200 DPI",
-        data=jpeg_buffer.getvalue(),
-        file_name="MUTE_Risk_Quadrant_1200dpi.jpg",
-        mime="image/jpeg"
-    )
+    download_jpeg = st.button("Prepare 1200 DPI JPEG")
+
+if download_png or download_jpeg:
+
+    try:
+        png_bytes = fig.to_image(
+            format="png",
+            width=4800,
+            height=3600,
+            scale=1
+        )
+
+        if download_png:
+            png_image = Image.open(io.BytesIO(png_bytes))
+            png_buffer = io.BytesIO()
+
+            png_image.save(
+                png_buffer,
+                format="PNG",
+                dpi=(1200, 1200)
+            )
+
+            st.download_button(
+                "Save PNG",
+                data=png_buffer.getvalue(),
+                file_name="MUTE_Risk_Quadrant_1200dpi.png",
+                mime="image/png"
+            )
+
+        if download_jpeg:
+            png_image = Image.open(io.BytesIO(png_bytes))
+            jpeg_buffer = io.BytesIO()
+
+            png_image.convert("RGB").save(
+                jpeg_buffer,
+                format="JPEG",
+                quality=100,
+                subsampling=0,
+                dpi=(1200, 1200)
+            )
+
+            st.download_button(
+                "Save JPEG",
+                data=jpeg_buffer.getvalue(),
+                file_name="MUTE_Risk_Quadrant_1200dpi.jpg",
+                mime="image/jpeg"
+            )
+
+    except Exception as e:
+        st.error(f"Figure export failed: {e}")
+        st.info(
+            "Check that Chromium is installed and "
+            "compatible with the installed Kaleido version."
+        )
+
 
 # Display original interactive figure
 st.plotly_chart(fig, use_container_width=True)
