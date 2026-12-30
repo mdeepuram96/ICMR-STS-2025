@@ -394,7 +394,7 @@ fig.update_layout(
         text=figure_title,
         font=dict(size=20, family="Arial", color="black"),
         x=0.5,
-        xanchor="left"
+        xanchor="right"
     ),
     template="plotly_white"
 )
