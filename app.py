@@ -313,7 +313,6 @@ fig = px.scatter(
 
 # Default label positioning
 fig.update_traces(
-    textposition="top center",
     textfont=dict(size=11, color="black"),
     marker=dict(size=10),
     cliponaxis=False
