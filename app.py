@@ -261,21 +261,61 @@ st.divider()
 st.divider()
 
 st.subheader("📈 MU Index vs TE Index (Risk Quadrants)")
+# Abbreviations for figure labels
+abbreviations = {
+    "Glucose": "GLU",
+    "Urea": "UREA",
+    "Creatinine": "CREA",
+    "Cholesterol": "CHOL",
+    "Trigyceride": "TG",
+    "High Denisty Lipoprotrin": "HDL",
+    "Total Protein": "TP",
+    "Albumin": "ALB",
+    "Total Bilirubin": "TBIL",
+    "Direct Bilirubin": "DBIL",
+    "Aspartate Transaminase": "AST",
+    "Alanine Transaminase": "ALT",
+    "Gamma Glutamayl Transferase": "GGT",
+    "Calcium": "Ca",
+    "Phosphorus": "PHOS",
+    "Uric acid": "UA",
+    "Magnesium": "Mg",
+    "Amylase": "AMY",
+    "Lipase": "LIP",
+    "Creatine phosphokinase": "CPK",
+    "Lactate Dehydrogenase": "LDH",
+    "Iron": "Fe",
+    "Sodium": "Na",
+    "Potassium": "K",
+    "Chloride": "Cl",
+    "Bicarbonate": "HCO3"
+}
 
+data["Analyte abbreviation"] = data["Analytes"].map(
+    lambda x: abbreviations.get(str(x).strip(), str(x))
+)
 fig = px.scatter(
     data,
     x="MU index",
     y="TE index",
-    text="Analytes",
+    text="Analyte abbreviation",
     color="MUTE index",
     hover_name="Analytes",
     hover_data={
-        "MU":":.2f",
-        "TE":":.2f",
-        "MUTE index":":.2f"
+        "MU index": ":.2f",
+        "TE index": ":.2f",
+        "MUTE index": ":.2f",
+        "Analyte abbreviation": False
     },
     color_continuous_scale="RdYlGn_r",
-    height=650
+    height=750
+)
+
+fig.update_traces(
+    textposition="top center",
+    textfont=dict(size=12),
+    marker=dict(size=11),
+    cliponaxis=False
 )
 
 # Decision limits
