@@ -319,18 +319,42 @@ fig.update_traces(
     cliponaxis=False
 )
 
-# Set individual label positions for each data point
-positions = []
 
-for analyte in data["Analyte abbreviation"]:
-    if analyte in ["TBIL", "UA", "Fe"]:
-        positions.append("middle left")
-    else:
-        positions.append("top center")
+# Individual label positioning for each analyte
+position_map = {
+    "TG": "top left",
+    "K": "top right",
+    "ALB": "top left",
+    "ALT": "top left",
+    "UA": "bottom right",
+    "CREA": "top right",
+    "AST": "bottom left",
+    "CPK": "top left",
+    "HDL": "top right",
+    "GGT": "top left",
+    "AMY": "bottom right",
+    "TBIL": "middle left",
+    "DBIL": "bottom right",
+    "Fe": "middle left",
+    "Ca": "middle left",
+    "Mg": "top right",
+    "Cl": "bottom right",
+    "GLU": "top left",
+    "PHOS": "top right",
+    "CHOL": "bottom left",
+    "TP": "top right",
+    "Na": "top center",
+    "UREA": "top left",
+    "LIP": "bottom right"
+}
 
-fig.update_traces(
-    textposition=positions
-)
+positions = [
+    position_map.get(str(analyte).strip(), "top center")
+    for analyte in data["Analyte abbreviation"]
+]
+
+fig.update_traces(textposition=positions)
+
 
 # Decision limits
 fig.add_vline(
