@@ -392,9 +392,9 @@ figure_title = (
 fig.update_layout(
     title=dict(
         text=figure_title,
-        font=dict(size=26, family="Arial", color="black"),
+        font=dict(size=20, family="Arial", color="black"),
         x=0.5,
-        xanchor="center"
+        xanchor="left"
     ),
     template="plotly_white"
 )
