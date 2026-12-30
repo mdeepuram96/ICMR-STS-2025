@@ -346,7 +346,7 @@ position_map = {
     "GLU": "top left",
     "PHOS": "top right",
     "CHOL": "bottom left",
-    "TP": "top right",
+    "TP": "middle right",
     "Na": "top center",
     "UREA": "top left",
     "LIP": "bottom right"
